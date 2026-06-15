@@ -1,0 +1,121 @@
+﻿@model List<WebApplication1.Models.ViewModels.RecentOrderViewModel>
+@{
+    ViewBag.Title = "Manage Orders";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid py-4 px-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-bag text-primary"></i> Manage Orders
+    </h2>
+    @using (Html.BeginForm("Orders", "Admin", FormMethod.Get,
+            new { @class = "mb-4" }))
+    {
+        <div class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control"
+                       placeholder="Search order # or customer..."
+                       value="@ViewBag.Search" />
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    @foreach (var s in new[]{"Pending","Processing",
+                                                 "Shipped","Delivered","Cancelled"})
+                    {
+                        <option value="@s"
+                                @(ViewBag.Status == s ? "selected" : "")>
+                            @s
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-primary">
+                                    @order.OrderNumber
+                                </td>
+                                <td>@order.CustomerName</td>
+                                <td>@order.OrderDate.ToString("dd MMM yyyy")</td>
+                                <td>Rs. @order.TotalAmount.ToString("N0")</td>
+                                <td>
+                                    @{
+                                        string bc = "bg-secondary";
+                                        if (order.OrderStatus == "Pending")
+                                        { bc = "bg-warning text-dark"; }
+                                        else if (order.OrderStatus == "Processing")
+                                        { bc = "bg-info text-dark"; }
+                                        else if (order.OrderStatus == "Shipped")
+                                        { bc = "bg-primary"; }
+                                        else if (order.OrderStatus == "Delivered")
+                                        { bc = "bg-success"; }
+                                        else if (order.OrderStatus == "Cancelled")
+                                        { bc = "bg-danger"; }
+                                    }
+                                    <span class="badge @bc">
+                                        @order.OrderStatus
+                                    </span>
+                                </td>
+                                <td>
+                                    <select class="form-select form-select-sm"
+                                            style="width:130px;"
+                                            onchange="updateStatus(
+                                                @order.OrderID, this.value)">
+                                        @foreach (var s in new[]{"Pending",
+                                                                    "Processing","Shipped",
+                                                                    "Delivered","Cancelled"})
+                                        {
+                                            <option value="@s"
+                                                    @(order.OrderStatus == s ? "selected" : "")>
+                                                @s
+                                            </option>
+                                        }
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>function updateStatus(orderID, status) {
+            $.ajax({
+                url: '/Admin/UpdateOrderStatus',
+                type: 'POST',
+                data: { orderID: orderID, status: status },
+                success: function (res) {
+                    if (res.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to update.');
+                    }
+                }
+            });
+        }</script>
+}

@@ -1,0 +1,142 @@
+﻿@{
+    ViewBag.Title = "Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+        var salesData = ViewBag.SalesData as
+            List<WebApplication1.Models.ViewModels.SalesReportViewModel>;
+        var lowStock = ViewBag.LowStock as
+            List<WebApplication1.DataAccess.Product>;
+        var topProducts = ViewBag.TopProducts as
+            List<WebApplication1.Models.ViewModels.TopProductViewModel>;
+
+    string[] monthNames = { "", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+}
+
+<div class="container-fluid py-4 px-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-bar-chart text-primary"></i> Reports
+    </h2>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-graph-up text-success"></i>
+                Sales Report — @DateTime.Now.Year
+            </h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Month</th>
+                            <th>Orders</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (salesData != null)
+                        {
+                            foreach (var s in salesData)
+                            {
+                                <tr>
+                                    <td>@monthNames[(int)s.Month]</td>
+                                    <td>@s.Orders</td>
+                                    <td>Rs. @string.Format("{0:N0}", s.Revenue)</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">
+                                    No sales data yet.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-trophy text-warning"></i> Top Selling Products
+            </h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Units Sold</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (topProducts != null)
+                        {
+                            foreach (var p in topProducts)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@p.ProductName</td>
+                                    <td>@p.TotalSold</td>
+                                    <td>Rs. @string.Format("{0:N0}", p.TotalRevenue)</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">
+                                    No data yet.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-exclamation-triangle text-danger"></i>
+                Low Stock Products (Less than 5)
+            </h5>
+            @if (lowStock != null && lowStock.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in lowStock)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@p.ProductName</td>
+                                    <td>@p.Category.CategoryName</td>
+                                    <td>
+                                        <span class="badge bg-danger">
+                                            @p.StockQuantity
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">All products have sufficient stock.</p>
+            }
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,188 @@
+﻿@model WebApplication1.Models.ViewModels.ProductListViewModel
+@{
+    ViewBag.Title = "Products";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-grid text-primary"></i>
+        @(ViewBag.CategoryName != null ? ViewBag.CategoryName : "All Products")
+    </h2>
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-funnel text-primary"></i> Filters
+                </h5>
+                @using (Html.BeginForm("Index", "Product", FormMethod.Get))
+                {
+                    <!-- Search -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Search</label>
+                        <input type="text" name="search" class="form-control form-control-sm"
+                               placeholder="Product name..."
+                               value="@Model.SearchTerm" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Category</label>
+                        <select name="categoryID" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                if (Model.CategoryID == cat.CategoryID)
+                                {
+                                    <option value="@cat.CategoryID" selected>
+                                        @cat.CategoryName
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@cat.CategoryID">@cat.CategoryName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Min Price (Rs.)</label>
+                        <input type="number" name="minPrice" class="form-control form-control-sm"
+                               placeholder="0"
+                               value="@Model.MinPrice" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Max Price (Rs.)</label>
+                        <input type="number" name="maxPrice" class="form-control form-control-sm"
+                               placeholder="Any"
+                               value="@Model.MaxPrice" />
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-search"></i> Apply Filters
+                        </button>
+                        <a href="@Url.Action("Index", "Product")"
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-x"></i> Clear
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <p class="text-muted small mb-3">
+                Showing <strong>@Model.Products.Count</strong> products
+                @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                {
+                    <span>for "<strong>@Model.SearchTerm</strong>"</span>
+                }
+            </p>
+            <div class="row g-3" id="productGrid">
+                @if (Model.Products.Count > 0)
+                {
+                    foreach (var product in Model.Products)
+                    {
+                        <div class="col-6 col-lg-4">
+                            <div class="card product-card h-100">
+                                <img src="@(string.IsNullOrEmpty(product.ProductImage)
+                                            ? "/Images/no-image.png"
+                                            : product.ProductImage.Replace("~/", "/"))"
+                                     class="card-img-top"
+                                     alt="@product.ProductName"
+                                     onerror="this.src='/Images/no-image.png'"
+                                     style="height:180px; object-fit:cover;" />
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title fw-semibold">
+                                        @product.ProductName
+                                    </h6>
+                                    <p class="text-primary fw-bold mb-1">
+                                        Rs. @product.Price.ToString("N0")
+                                    </p>
+                                    @if (product.StockQuantity > 0)
+                                    {
+                                        <span class="badge bg-success mb-2">In Stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger mb-2">Out of Stock</span>
+                                    }
+                                    <div class="mt-auto d-flex gap-2">
+                                        <a href="@Url.Action("Details", "Product",
+                                                  new { id = product.ProductID })"
+                                           class="btn btn-outline-primary btn-sm flex-grow-1">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        @if (product.StockQuantity > 0)
+                                        {
+                                            <button class="btn btn-primary btn-sm"
+                                                    onclick="addToCart(@product.ProductID)">
+                                                <i class="bi bi-cart-plus"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-search fs-1 text-muted"></i>
+                        <p class="text-muted mt-3">No products found.</p>
+                        <a href="@Url.Action("Index", "Product")"
+                           class="btn btn-outline-primary btn-sm">
+                            Clear Filters
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function addToCart(productID) {
+            @if (Session["UserID"] == null)
+            {
+                <text>
+                window.location.href = '/Account/Login';
+                return;
+                </text>
+            }
+
+            $.ajax({
+                url: '/Cart/AddToCart',
+                type: 'POST',
+                data: {
+                    productID: productID,
+                    quantity: 1,
+                    __RequestVerificationToken:
+                        $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (res) {
+                    if (res.success) {
+                        $('#cartCount').text(res.cartCount);
+                        showToast(res.message, 'success');
+                    } else {
+                        showToast(res.message, 'danger');
+                    }
+                }
+            });
+        }
+
+        function showToast(message, type) {
+            var toast = $('<div class="toast align-items-center text-bg-' + type +
+                          ' border-0 show"><div class="d-flex"><div class="toast-body">' +
+                          message + '</div><button type="button" class="btn-close ' +
+                          'btn-close-white me-2 m-auto" data-bs-dismiss="toast">' +
+                          '</button></div></div>');
+            $('.toast-container').append(toast);
+            setTimeout(function () {
+                toast.fadeOut(function () { $(this).remove(); });
+            }, 3000);
+        }
+    </script>
+    @Html.AntiForgeryToken()
+}

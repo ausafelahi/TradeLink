@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="ba7996f84b224d5f89a4e89a9b5860ae" Name="Diagram1">
+        <EntityTypeShape EntityType="TradeLinkModel.Cart" Width="1.5" PointX="3" PointY="12" IsExpanded="true" />
+        <EntityTypeShape EntityType="TradeLinkModel.CartItem" Width="1.5" PointX="5.25" PointY="3.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="TradeLinkModel.Category" Width="1.5" PointX="0.75" PointY="4.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="TradeLinkModel.OrderItem" Width="1.5" PointX="5.25" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="TradeLinkModel.Order" Width="1.5" PointX="3" PointY="7.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="TradeLinkModel.Product" Width="1.5" PointX="3" PointY="3.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="TradeLinkModel.User" Width="1.5" PointX="0.75" PointY="7.375" IsExpanded="true" />
+        <AssociationConnector Association="TradeLinkModel.FK_Cart_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="TradeLinkModel.FK_CartItems_Cart" ManuallyRouted="false" />
+        <AssociationConnector Association="TradeLinkModel.FK_CartItems_Products" ManuallyRouted="false" />
+        <AssociationConnector Association="TradeLinkModel.FK_Products_Categories" ManuallyRouted="false" />
+        <AssociationConnector Association="TradeLinkModel.FK_OrderItems_Orders" ManuallyRouted="false" />
+        <AssociationConnector Association="TradeLinkModel.FK_OrderItems_Products" ManuallyRouted="false" />
+        <AssociationConnector Association="TradeLinkModel.FK_Orders_Users" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

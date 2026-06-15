@@ -1,0 +1,188 @@
+﻿@{
+    ViewBag.Title = Model.ProductName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var related = ViewBag.RelatedProducts as List<WebApplication1.DataAccess.Product>;
+}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index", "Home")">Home</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index", "Product")">Products</a>
+            </li>
+            <li class="breadcrumb-item active">@Model.ProductName</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <img src="@(string.IsNullOrEmpty(Model.ProductImage)
+                            ? "/Images/no-image.png"
+                            : Model.ProductImage.Replace("~/", "/"))"
+                     alt="@Model.ProductName"
+                     onerror="this.src='/Images/no-image.png'"
+                     class="img-fluid rounded-3"
+                     style="max-height:350px; object-fit:contain;" />
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <h2 class="fw-bold mb-2">@Model.ProductName</h2>
+            <p class="text-muted mb-3">
+                Category:
+                <a href="@Url.Action("ByCategory", "Product",
+                          new { id = Model.CategoryID })"
+                   class="text-primary text-decoration-none">
+                    @Model.Category.CategoryName
+                </a>
+            </p>
+            <h3 class="text-primary fw-bold mb-3">
+                Rs. @Model.Price.ToString("N0")
+            </h3>
+
+            @if (Model.StockQuantity > 0)
+            {
+                <span class="badge bg-success fs-6 mb-3">
+                    <i class="bi bi-check-circle"></i>
+                    In Stock (@Model.StockQuantity available)
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-danger fs-6 mb-3">
+                    <i class="bi bi-x-circle"></i> Out of Stock
+                </span>
+            }
+
+            <p class="text-muted mb-4">@Model.Description</p>
+            @if (Model.StockQuantity > 0)
+            {
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="input-group" style="width:130px;">
+                        <button class="btn btn-outline-secondary"
+                                onclick="changeQty(-1)">
+                            -
+                        </button>
+                        <input type="number" id="qty" value="1" min="1"
+                               max="@Model.StockQuantity"
+                               class="form-control text-center" />
+                        <button class="btn btn-outline-secondary"
+                                onclick="changeQty(1)">
+                            +
+                        </button>
+                    </div>
+                    <button class="btn btn-primary btn-lg"
+                            onclick="addToCart(@Model.ProductID)">
+                        <i class="bi bi-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+            }
+
+            <div class="d-flex gap-2 flex-wrap">
+                <span class="badge bg-light text-dark border">
+                    <i class="bi bi-truck text-primary"></i> Fast Delivery
+                </span>
+                <span class="badge bg-light text-dark border">
+                    <i class="bi bi-arrow-counterclockwise text-warning"></i> 7-Day Return
+                </span>
+                <span class="badge bg-light text-dark border">
+                    <i class="bi bi-shield-check text-success"></i> Secure Payment
+                </span>
+            </div>
+        </div>
+    </div>
+
+    @if (related != null && related.Count > 0)
+    {
+        <hr class="my-5" />
+        <h4 class="fw-bold mb-4">
+            <i class="bi bi-grid text-primary"></i> Related Products
+        </h4>
+        <div class="row g-3">
+            @foreach (var p in related)
+            {
+                <div class="col-6 col-md-3">
+                    <div class="card product-card h-100">
+                        <img src="@(string.IsNullOrEmpty(p.ProductImage)
+                                    ? "/Images/no-image.png"
+                                    : p.ProductImage.Replace("~/", "/"))"
+                             class="card-img-top"
+                             alt="@p.ProductName"
+                             onerror="this.src='/Images/no-image.png'"
+                             style="height:150px; object-fit:cover;" />
+                        <div class="card-body">
+                            <h6 class="fw-semibold small">@p.ProductName</h6>
+                            <p class="text-primary fw-bold small mb-2">
+                                Rs. @p.Price.ToString("N0")
+                            </p>
+                            <a href="@Url.Action("Details", "Product",
+                                      new { id = p.ProductID })"
+                               class="btn btn-outline-primary btn-sm w-100">
+                                View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+@section Scripts {
+    <script>
+        function changeQty(val) {
+            var input = document.getElementById('qty');
+            var newVal = parseInt(input.value) + val;
+            var max = parseInt(input.max);
+            if (newVal < 1) newVal = 1;
+            if (newVal > max) newVal = max;
+            input.value = newVal;
+        }
+
+        function addToCart(productID) {
+            @if (Session["UserID"] == null)
+            {
+                <text>
+                window.location.href = '/Account/Login';
+                return;
+                </text>
+            }
+
+            var qty = parseInt($('#qty').val());
+
+            $.ajax({
+                url: '/Cart/AddToCart',
+                type: 'POST',
+                data: {
+                    productID: productID,
+                    quantity: qty,
+                    __RequestVerificationToken:
+                        $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (res) {
+                    if (res.success) {
+                        $('#cartCount').text(res.cartCount);
+                        showToast(res.message, 'success');
+                    } else {
+                        showToast(res.message, 'danger');
+                    }
+                }
+            });
+        }
+
+        function showToast(message, type) {
+            var toast = $('<div class="toast align-items-center text-bg-' + type +
+                          ' border-0 show"><div class="d-flex"><div class="toast-body">' +
+                          message + '</div><button type="button" class="btn-close ' +
+                          'btn-close-white me-2 m-auto" data-bs-dismiss="toast">' +
+                          '</button></div></div>');
+            $('.toast-container').append(toast);
+            setTimeout(function () {
+                toast.fadeOut(function () { $(this).remove(); });
+            }, 3000);
+        }
+    </script>
+    @Html.AntiForgeryToken()
+}

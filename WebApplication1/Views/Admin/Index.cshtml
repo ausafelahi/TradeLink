@@ -1,0 +1,176 @@
+﻿@model WebApplication1.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid py-4 px-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-speedometer2 text-primary"></i> Admin Dashboard
+    </h2>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-box-seam fs-1 text-primary mb-2"></i>
+                <h3 class="fw-bold mb-0">@Model.TotalProducts</h3>
+                <p class="text-muted small mb-0">Total Products</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-bag-check fs-1 text-success mb-2"></i>
+                <h3 class="fw-bold mb-0">@Model.TotalOrders</h3>
+                <p class="text-muted small mb-0">Total Orders</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-people fs-1 text-warning mb-2"></i>
+                <h3 class="fw-bold mb-0">@Model.TotalCustomers</h3>
+                <p class="text-muted small mb-0">Customers</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+                <i class="bi bi-currency-dollar fs-1 text-danger mb-2"></i>
+                <h3 class="fw-bold mb-0">
+                    Rs. @Model.TotalRevenue.ToString("N0")
+                </h3>
+                <p class="text-muted small mb-0">Total Revenue</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <a href="@Url.Action("Products", "Admin")"
+               class="btn btn-outline-primary w-100">
+                <i class="bi bi-box-seam"></i> Manage Products
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="@Url.Action("Categories", "Admin")"
+               class="btn btn-outline-success w-100">
+                <i class="bi bi-tag"></i> Manage Categories
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="@Url.Action("Orders", "Admin")"
+               class="btn btn-outline-warning w-100">
+                <i class="bi bi-bag"></i> Manage Orders
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="@Url.Action("Reports", "Admin")"
+               class="btn btn-outline-danger w-100">
+                <i class="bi bi-bar-chart"></i> Reports
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-clock-history text-primary"></i> Recent Orders
+            </h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-primary">
+                                    @order.OrderNumber
+                                </td>
+                                <td>@order.CustomerName</td>
+                                <td>@order.OrderDate.ToString("dd MMM yyyy")</td>
+                                <td>Rs. @order.TotalAmount.ToString("N0")</td>
+                                <td>
+                                    @{
+                                        string bc = "bg-secondary";
+                                        if (order.OrderStatus == "Pending")
+                                        { bc = "bg-warning text-dark"; }
+                                        else if (order.OrderStatus == "Processing")
+                                        { bc = "bg-info text-dark"; }
+                                        else if (order.OrderStatus == "Shipped")
+                                        { bc = "bg-primary"; }
+                                        else if (order.OrderStatus == "Delivered")
+                                        { bc = "bg-success"; }
+                                        else if (order.OrderStatus == "Cancelled")
+                                        { bc = "bg-danger"; }
+                                    }
+                                    <span class="badge @bc">@order.OrderStatus</span>
+                                </td>
+                                <td>
+                                    <select class="form-select form-select-sm"
+                                            style="width:130px;"
+                                            onchange="updateStatus(@order.OrderID, this.value)">
+                                        <option value="Pending"
+                                                @(order.OrderStatus == "Pending" ? "selected" : "")>
+                                            Pending
+                                        </option>
+                                        <option value="Processing"
+                                                @(order.OrderStatus == "Processing" ? "selected" : "")>
+                                            Processing
+                                        </option>
+                                        <option value="Shipped"
+                                                @(order.OrderStatus == "Shipped" ? "selected" : "")>
+                                            Shipped
+                                        </option>
+                                        <option value="Delivered"
+                                                @(order.OrderStatus == "Delivered" ? "selected" : "")>
+                                            Delivered
+                                        </option>
+                                        <option value="Cancelled"
+                                                @(order.OrderStatus == "Cancelled" ? "selected" : "")>
+                                            Cancelled
+                                        </option>
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>function updateStatus(orderID, status) {
+            $.ajax({
+                url: '/Admin/UpdateOrderStatus',
+                type: 'POST',
+                data: { orderID: orderID, status: status },
+                success: function (res) {
+                    if (res.success) {
+                        showToast(res.message, 'success');
+                        location.reload();
+                    } else {
+                        showToast('Failed to update status.', 'danger');
+                    }
+                }
+            });
+        }
+
+        function showToast(message, type) {
+            var toast = $('<div class="toast align-items-center text-bg-' + type +
+                ' border-0 show"><div class="d-flex"><div class="toast-body">' +
+                message + '</div><button type="button" class="btn-close ' +
+                'btn-close-white me-2 m-auto" data-bs-dismiss="toast">' +
+                '</button></div></div>');
+            $('.toast-container').append(toast);
+            setTimeout(function () {
+                toast.fadeOut(function () { $(this).remove(); });
+            }, 3000);
+        }</script>
+}

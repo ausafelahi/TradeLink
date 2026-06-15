@@ -1,0 +1,222 @@
+﻿@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var products = ViewBag.FeaturedProducts as List<WebApplication1.DataAccess.Product>;
+    var categories = ViewBag.Categories as List<WebApplication1.DataAccess.Category>;
+}
+
+<div class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h1 class="display-4 fw-bold mb-3">
+                    Welcome to TradeLink
+                </h1>
+                <p class="lead mb-4">
+                    Discover thousands of products at unbeatable prices.
+                    Fast delivery across Pakistan.
+                </p>
+                <a href="@Url.Action("Index", "Product")"
+                   class="btn btn-light btn-lg me-2">
+                    <i class="bi bi-grid"></i> Shop Now
+                </a>
+                @if (Session["UserID"] == null)
+                {
+                    <a href="@Url.Action("Register", "Account")"
+                       class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-person-plus"></i> Register Free
+                    </a>
+                }
+            </div>
+            <div class="col-md-5 text-center d-none d-md-block">
+                <i class="bi bi-shop" style="font-size:10rem; opacity:0.3;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-grid-1x2 text-primary"></i> Shop by Category
+    </h2>
+    <div class="row g-3">
+        @if (categories != null)
+        {
+            foreach (var cat in categories)
+            {
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="@Url.Action("ByCategory", "Product", new { id = cat.CategoryID })"
+                       class="text-decoration-none">
+                        <div class="card border-0 shadow-sm text-center p-3 h-100
+                                    rounded-4 category-card">
+                            <i class="bi bi-tag fs-2 text-primary mb-2"></i>
+                            <p class="mb-0 fw-semibold text-dark">@cat.CategoryName</p>
+                        </div>
+                    </a>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">
+                <i class="bi bi-star text-warning"></i> Featured Products
+            </h2>
+            <a href="@Url.Action("Index", "Product")"
+               class="btn btn-outline-primary btn-sm">
+                View All <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            @if (products != null && products.Count > 0)
+            {
+                foreach (var product in products)
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="card product-card h-100">
+                            <img src="@(string.IsNullOrEmpty(product.ProductImage)
+                                        ? "/Images/no-image.png"
+                                        : product.ProductImage.Replace("~/", "/"))"
+                                 class="card-img-top"
+                                 alt="@product.ProductName"
+                                 onerror="this.src='/Images/no-image.png'" />
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title fw-semibold">@product.ProductName</h6>
+                                <p class="text-muted small mb-2">
+                                    @(product.Description != null && product.Description.Length > 60
+                                                ? product.Description.Substring(0, 60) + "..."
+                                                : product.Description)
+                                </p>
+                                <div class="mt-auto">
+                                    <p class="text-primary fw-bold mb-2">
+                                        Rs. @product.Price.ToString("N0")
+                                    </p>
+                                    @if (product.StockQuantity > 0)
+                                    {
+                                        <span class="badge bg-success mb-2">In Stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger mb-2">Out of Stock</span>
+                                    }
+                                    <div class="d-flex gap-2">
+                                        <a href="@Url.Action("Details", "Product",
+                                                  new { id = product.ProductID })"
+                                           class="btn btn-outline-primary btn-sm flex-grow-1">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        @if (product.StockQuantity > 0)
+                                        {
+                                            <button class="btn btn-primary btn-sm"
+                                                    onclick="addToCart(@product.ProductID)">
+                                                <i class="bi bi-cart-plus"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-box-seam fs-1 text-muted"></i>
+                    <p class="text-muted mt-2">No products available yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-3">
+            <div class="p-3">
+                <i class="bi bi-truck fs-1 text-primary"></i>
+                <h5 class="mt-3 fw-bold">Fast Delivery</h5>
+                <p class="text-muted small">Delivered to your doorstep across Pakistan.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3">
+                <i class="bi bi-shield-check fs-1 text-success"></i>
+                <h5 class="mt-3 fw-bold">Secure Shopping</h5>
+                <p class="text-muted small">Your data is safe and secure with us.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3">
+                <i class="bi bi-arrow-counterclockwise fs-1 text-warning"></i>
+                <h5 class="mt-3 fw-bold">Easy Returns</h5>
+                <p class="text-muted small">Hassle-free 7-day return policy.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3">
+                <i class="bi bi-headset fs-1 text-danger"></i>
+                <h5 class="mt-3 fw-bold">24/7 Support</h5>
+                <p class="text-muted small">We're always here to help you.</p>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        document.querySelectorAll('.category-card').forEach(function (card) {
+            card.addEventListener('mouseenter', function () {
+                this.style.background = '#e7f1ff';
+                this.style.transform  = 'translateY(-3px)';
+                this.style.transition = 'all 0.2s';
+            });
+            card.addEventListener('mouseleave', function () {
+                this.style.background = 'white';
+                this.style.transform  = 'translateY(0)';
+            });
+        });
+
+        function addToCart(productID) {
+            @if (Session["UserID"] == null)
+            {
+                <text>
+                window.location.href = '/Account/Login';
+                return;
+                </text>
+            }
+
+            $.ajax({
+                url: '/Cart/AddToCart',
+                type: 'POST',
+                data: {
+                    productID: productID,
+                    quantity: 1,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (res) {
+                    if (res.success) {
+                        $('#cartCount').text(res.cartCount);
+                        showToast(res.message, 'success');
+                    } else {
+                        showToast(res.message, 'danger');
+                    }
+                }
+            });
+        }
+
+        function showToast(message, type) {
+            var toast = $('<div class="toast align-items-center text-bg-' + type +
+                          ' border-0 show">' +
+                          '<div class="d-flex"><div class="toast-body">' +
+                          message + '</div>' +
+                          '<button type="button" class="btn-close btn-close-white me-2 m-auto"' +
+                          ' data-bs-dismiss="toast"></button></div></div>');
+            $('.toast-container').append(toast);
+            setTimeout(function () { toast.fadeOut(function () { $(this).remove(); }); }, 3000);
+        }
+    </script>
+    @Html.AntiForgeryToken()
+}

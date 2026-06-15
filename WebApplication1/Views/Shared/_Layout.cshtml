@@ -1,0 +1,337 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - TradeLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <style>
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar-brand {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #0d6efd !important;
+            letter-spacing: 1px;
+        }
+
+        .navbar {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        #searchBox {
+            width: 280px;
+        }
+
+        #searchResults {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+            #searchResults a {
+                display: flex;
+                align-items: center;
+                padding: 8px 12px;
+                text-decoration: none;
+                color: #333;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+                #searchResults a:hover {
+                    background-color: #f8f9fa;
+                }
+
+            #searchResults img {
+                width: 40px;
+                height: 40px;
+                object-fit: cover;
+                border-radius: 4px;
+                margin-right: 10px;
+            }
+
+        .cart-badge {
+            font-size: 0.65rem;
+        }
+
+        footer {
+            background-color: #212529;
+            color: #adb5bd;
+            padding: 30px 0;
+            margin-top: 60px;
+        }
+
+            footer a {
+                color: #adb5bd;
+                text-decoration: none;
+            }
+
+                footer a:hover {
+                    color: white;
+                }
+
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 99999;
+        }
+
+        .product-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+            .product-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            }
+
+            .product-card img {
+                height: 200px;
+                object-fit: cover;
+            }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                <i class="bi bi-shop"></i> TradeLink
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <div class="mx-auto position-relative" style="width:350px;">
+                    <div style="display:flex; gap:0;">
+                        <input type="text"
+                               id="searchBox"
+                               style="flex:1; padding:8px 14px; border:1px solid #ced4da;
+                      border-right:none; border-radius:6px 0 0 6px;
+                      font-size:14px; outline:none;"
+                               placeholder="Search products..."
+                               autocomplete="off" />
+                        <button onclick="goToSearch()"
+                                style="padding:8px 16px; background:#0d6efd; color:white;
+                       border:none; border-radius:0 6px 6px 0; cursor:pointer;">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                    <div id="searchResults"></div>
+                </div>
+
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("Index", "Product")">
+                            <i class="bi bi-grid"></i> Products
+                        </a>
+                    </li>
+                    @if (Session["UserID"] != null)
+                    {
+                        <li class="nav-item me-2">
+                            <a class="nav-link position-relative" href="@Url.Action("Index", "Cart")">
+                                <i class="bi bi-cart3 fs-5"></i>
+                                <span id="cartCount"
+                                      class="position-absolute top-0 start-100 translate-middle
+                                             badge rounded-pill bg-danger cart-badge">
+                                    0
+                                </span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i>
+                                @Session["UserName"]
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (Session["Role"].ToString() == "Admin")
+                                {
+                                    <li>
+                                        <a class="dropdown-item" href="@Url.Action("Index", "Admin")">
+                                            <i class="bi bi-speedometer2"></i> Admin Panel
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li>
+                                    <a class="dropdown-item" href="@Url.Action("Profile", "Account")">
+                                        <i class="bi bi-person"></i> My Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="@Url.Action("History", "Order")">
+                                        <i class="bi bi-clock-history"></i> Order History
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item text-danger"
+                                       href="@Url.Action("Logout", "Account")">
+                                        <i class="bi bi-box-arrow-right"></i> Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Login", "Account")">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary btn-sm ms-2"
+                               href="@Url.Action("Register", "Account")">
+                                Register
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="toast-container">
+        @if (TempData["Success"] != null)
+        {
+            <div class="toast align-items-center text-bg-success border-0 show" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-check-circle me-2"></i> @TempData["Success"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="toast align-items-center text-bg-danger border-0 show" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        }
+    </div>
+    <main>
+        @RenderBody()
+    </main>
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5 class="text-white">
+                        <i class="bi bi-shop"></i> TradeLink
+                    </h5>
+                    <p>Your trusted e-commerce platform for quality products.</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="text-white">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="@Url.Action("Index", "Home")">Home</a></li>
+                        <li><a href="@Url.Action("Index", "Product")">Products</a></li>
+                        <li><a href="@Url.Action("About", "Home")">About</a></li>
+                        <li><a href="@Url.Action("Contact", "Home")">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="text-white">Contact</h6>
+                    <p>
+                        <i class="bi bi-envelope"></i> info@tradelink.com <br />
+                        <i class="bi bi-telephone"></i> +92 300 0000000 <br />
+                        <i class="bi bi-geo-alt"></i> Karachi, Pakistan
+                    </p>
+                </div>
+            </div>
+            <hr style="border-color:#444;" />
+            <p class="text-center mb-0">
+                &copy; @DateTime.Now.Year TradeLink. All rights reserved.
+            </p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        function updateCartCount() {
+            @if (Session["UserID"] != null)
+            {
+                <text>
+                $.get('@Url.Action("Count", "Cart")', function (data) {
+                    $('#cartCount').text(data.count);
+                });
+                </text>
+            }
+        }
+        updateCartCount();
+
+        $('#searchBox').on('input', function () {
+            var term = $(this).val().trim();
+            if (term.length < 2) {
+                $('#searchResults').hide();
+                return;
+            }
+
+            $.get('@Url.Action("Search", "Product")', { term: term }, function (data) {
+                if (data.length === 0) {
+                    $('#searchResults').hide();
+                    return;
+                }
+
+                var html = '';
+                $.each(data, function (i, p) {
+                    html += '<a href="/Product/Details/' + p.ProductID + '">' +
+                            '<img src="' + (p.ProductImage || '/Images/no-image.png') +
+                            '" onerror="this.src=\'/Images/no-image.png\'" />' +
+                            '<div>' +
+                            '<div style="font-weight:500;">' + p.ProductName + '</div>' +
+                            '<div style="color:#0d6efd;font-size:0.85rem;">Rs. ' +
+                            p.Price.toLocaleString() + '</div>' +
+                            '</div></a>';
+                });
+
+                $('#searchResults').html(html).show();
+            });
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('#searchBox, #searchResults').length)
+                $('#searchResults').hide();
+        });
+
+        function goToSearch() {
+            var term = $('#searchBox').val().trim();
+            if (term) window.location.href = '/Product?search=' + encodeURIComponent(term);
+        }
+
+        $('#searchBox').on('keypress', function (e) {
+            if (e.which === 13) goToSearch();
+        });
+
+        setTimeout(function () {
+            $('.toast').fadeOut('slow');
+        }, 4000);
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,53 @@
+﻿@model List<WebApplication1.DataAccess.User>
+@{
+    ViewBag.Title = "Manage Customers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid py-4 px-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-people text-primary"></i> Customers
+    </h2>
+    @using (Html.BeginForm("Customers", "Admin", FormMethod.Get,
+            new { @class = "mb-3" }))
+    {
+        <div class="input-group" style="max-width:350px;">
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search name or email..."
+                   value="@ViewBag.Search" />
+            <button type="submit" class="btn btn-outline-primary">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    }
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Address</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="text-muted">@user.UserID</td>
+                                <td class="fw-semibold">@user.FullName</td>
+                                <td>@user.Email</td>
+                                <td>@(user.Phone ?? "-")</td>
+                                <td>@(user.Address ?? "-")</td>
+                                <td>@user.CreatedAt.ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

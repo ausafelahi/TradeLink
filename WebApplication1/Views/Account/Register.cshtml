@@ -1,0 +1,91 @@
+﻿@model WebApplication1.Models.ViewModels.RegisterViewModel
+@{
+    ViewBag.Title = "Register";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h3 class="text-center mb-1 fw-bold">
+                        <i class="bi bi-person-plus text-primary"></i> Create Account
+                    </h3>
+                    <p class="text-center text-muted mb-4">Join TradeLink today</p>
+                    @using (Html.BeginForm("Register", "Account", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Full Name</label>
+                            @Html.TextBoxFor(m => m.FullName, new {
+                                @class = "form-control",
+                                placeholder = "Enter your full name"
+                            })
+                            @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            @Html.TextBoxFor(m => m.Email, new {
+                                @class = "form-control",
+                                placeholder = "Enter your email"
+                            })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Password</label>
+                            @Html.PasswordFor(m => m.Password, new {
+                                @class = "form-control",
+                                placeholder = "Minimum 6 characters"
+                            })
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Confirm Password</label>
+                            @Html.PasswordFor(m => m.ConfirmPassword, new {
+                                @class = "form-control",
+                                placeholder = "Re-enter your password"
+                            })
+                            @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Phone</label>
+                            @Html.TextBoxFor(m => m.Phone, new {
+                                @class = "form-control",
+                                placeholder = "e.g. 0300-1234567"
+                            })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Address</label>
+                            @Html.TextAreaFor(m => m.Address, new {
+                                @class = "form-control",
+                                placeholder = "Your shipping address",
+                                rows = "2"
+                            })
+                        </div>
+
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2" })
+
+                        <div class="d-grid mt-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-person-check"></i> Create Account
+                            </button>
+                        </div>
+                    }
+                    <hr />
+                    <p class="text-center mb-0">
+                        Already have an account?
+                        <a href="@Url.Action("Login", "Account")" class="text-primary fw-semibold">
+                            Login here
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
